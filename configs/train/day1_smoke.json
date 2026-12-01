@@ -1,0 +1,44 @@
+{
+  "method": {
+    "rollout_mode": "simulate",
+    "generator_update_interval": 5,
+    "real_score_guidance_scale": 4.5,
+    "dmd_denoising_steps": [1000, 750, 500, 250]
+  },
+  "training": {
+    "distributed": {
+      "num_gpus": 4,
+      "sp_size": 1,
+      "tp_size": 1,
+      "hsdp_replicate_dim": 1,
+      "hsdp_shard_dim": 4
+    },
+    "data": {
+      "preprocessed_data_type": "text_only",
+      "train_batch_size": 1,
+      "dataloader_num_workers": 0,
+      "training_cfg_rate": 0.0,
+      "seed": 1000,
+      "num_latent_t": 20,
+      "num_height": 448,
+      "num_width": 832,
+      "num_frames": 77
+    },
+    "loop": {"max_train_steps": 20, "gradient_accumulation_steps": 1},
+    "checkpoint": {"training_state_checkpointing_steps": 20, "checkpoints_total_limit": 2, "require_complete_training_checkpoint": true},
+    "model": {"enable_gradient_checkpointing_type": "full", "enable_torch_compile": false},
+    "tracker": {"project_name": "ultrafast-wan-smoke", "run_name": "day1-smoke-unmeasured"}
+  },
+  "callbacks": {
+    "validation": {
+      "run_at_start": false,
+      "every_steps": 20,
+      "sampling_steps": [4],
+      "sampling_timesteps": [1000, 750, 500, 250],
+      "guidance_scale": 1.0,
+      "num_frames": 77,
+      "use_validation_media_conditioning": false
+    }
+  },
+  "pipeline": {"flow_shift": 8}
+}

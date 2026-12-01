@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "status": "frozen",
+  "dataset_version": "formal-v1",
+  "source": {
+    "repo_id": "gdhe17/Self-Forcing",
+    "revision": "f48227f5ec5bf61819d498ca2ae85d6480a892be",
+    "filename": "vidprom_filtered_extended.txt",
+    "url": "https://huggingface.co/gdhe17/Self-Forcing/resolve/f48227f5ec5bf61819d498ca2ae85d6480a892be/vidprom_filtered_extended.txt",
+    "size_bytes": 145875068,
+    "sha256": "7896742f468bc8aef9e4547424d1ce0a951acdb2a82233790155401a99bf5aa5",
+    "license": "CC-BY-NC-SA-4.0",
+    "original_vidprom_license": "CC-BY-NC-4.0",
+    "readme_url": "https://huggingface.co/gdhe17/Self-Forcing/resolve/f48227f5ec5bf61819d498ca2ae85d6480a892be/README.md",
+    "paper_url": "https://self-forcing.github.io/static/self_forcing.pdf",
+    "local_path": "artifacts/datasets/self-forcing-f48227f/vidprom_filtered_extended.txt"
+  },
+  "dataset_manifest": {
+    "path": "data/protocol/formal-v1/manifest.json",
+    "sha256": "5882856ae9a70e50d5d34690c32a01e7ab5cf35dfac17e40a71dd1b980a25b76"
+  },
+  "source_lock": {
+    "path": "configs/prompt_source.lock.json",
+    "size": 1798,
+    "sha256": "7e97e4cbd41aae861b72c014f9e271856e690e5f00936126d7d99a92e2957f58"
+  },
+  "source_actual_line_count": 248221,
+  "selection": {
+    "algorithm": "keyword-coverage-round-robin-v1",
+    "seed": 20261201,
+    "subject_classes": [
+      "human",
+      "animal",
+      "flora",
+      "landscape",
+      "architecture",
+      "transport",
+      "object_food",
+      "fantasy_other"
+    ],
+    "train_per_subject": 625,
+    "dev_per_subject": 1,
+    "final_test_per_subject": 4,
+    "min_words": 20,
+    "max_words": 220,
+    "length_bins": [
+      80,
+      140
+    ],
+    "near_duplicate_shingle_words": 3,
+    "near_duplicate_jaccard_threshold": 0.8,
+    "normalization": "NFKC, casefold, alphanumeric tokenization, whitespace collapse",
+    "balance_claim": "Equal coarse keyword-subject quotas and round-robin length/motion/camera coverage; not semantic uniformity or the paper's full data scale"
+  },
+  "splits": {
+    "train": {
+      "count": 5000,
+      "prompts": {
+        "path": "data/protocol/formal-v1/train.txt",
+        "size": 3045295,
+        "sha256": "b87a489ff07ed6405d7ab9d41473a86861715b39ad366c2591411e6879619641"
+      },
+      "records": {
+        "path": "data/protocol/formal-v1/train.jsonl",
+        "size": 5070306,
+        "sha256": "336b3c85144294b05c6d8ce70131682e41ba856e583692bb640cd901929495bd"
+      },
+      "subject_counts": {
+        "object_food": 625,
+        "landscape": 625,
+        "transport": 625,
+        "flora": 625,
+        "human": 625,
+        "fantasy_other": 625,
+        "animal": 625,
+        "architecture": 625
+      },
+      "length_counts": {
+        "short": 2012,
+        "medium": 2023,
+        "long": 965
+      },
+      "motion_counts": {
+        "True": 2492,
+        "False": 2508
+      },
+      "camera_counts": {
+        "False": 2383,
+        "True": 2617
+      }
+    },
+    "dev": {
+      "count": 8,
+      "prompts": {
+        "path": "data/protocol/formal-v1/dev.txt",
+        "size": 5270,
+        "sha256": "ae88f9a918e5b54512a56386829bd999211ba8ea07f7aa20d0b75997565b7e1b"
+      },
+      "records": {
+        "path": "data/protocol/formal-v1/dev.jsonl",
+        "size": 8566,
+        "sha256": "5c04c8cab81e62678bf94359c749cbb3aa4ff678d96ddaa23ad0b93008c81a11"
+      },
+      "subject_counts": {
+        "landscape": 1,
+        "human": 1,
+        "architecture": 1,
+        "animal": 1,
+        "fantasy_other": 1,
+        "transport": 1,
+        "object_food": 1,
+        "flora": 1
+      },
+      "length_counts": {
+        "long": 2,
+        "medium": 3,
+        "short": 3
+      },
+      "motion_counts": {
+        "False": 2,
+        "True": 6
+      },
+      "camera_counts": {
+        "False": 2,
+        "True": 6
+      },
+      "validation_json": {
+        "path": "data/protocol/formal-v1/dev_validation.json",
+        "size": 5545,
+        "sha256": "dae628a1a685cd914283c02b703929fbd906bce5f3d76e931e3cb1dae4c1f050"
+      }
+    },
+    "final-test": {
+      "count": 32,
+      "prompts": {
+        "path": "data/protocol/formal-v1/final-test.txt",
+        "size": 20713,
+        "sha256": "6a76444e94fd9424f7f962555e92e9734afe475cd37f6f522e95ec52388bf874"
+      },
+      "records": {
+        "path": "data/protocol/formal-v1/final-test.jsonl",
+        "size": 33887,
+        "sha256": "2cbfd48b4052a4dc2e3193101bcb299a39447a6714eda1f31439ab163f49cc05"
+      },
+      "subject_counts": {
+        "architecture": 4,
+        "transport": 4,
+        "flora": 4,
+        "fantasy_other": 4,
+        "landscape": 4,
+        "object_food": 4,
+        "human": 4,
+        "animal": 4
+      },
+      "length_counts": {
+        "long": 8,
+        "short": 11,
+        "medium": 13
+      },
+      "motion_counts": {
+        "False": 16,
+        "True": 16
+      },
+      "camera_counts": {
+        "True": 15,
+        "False": 17
+      },
+      "validation_json": {
+        "path": "data/protocol/formal-v1/final_test_validation.json",
+        "size": 21760,
+        "sha256": "ca6659abe05c6f0b748ef5c40aebde1a70e9534c02862dd8e802d57462451759"
+      }
+    }
+  },
+  "evaluation_seeds": [
+    2026,
+    2027
+  ],
+  "leakage_check": {
+    "normalized_overlap": 0,
+    "lexical_jaccard_threshold": 0.8,
+    "selected_to_selected_and_smoke": "all admitted rows checked using exact inverted-index shingle Jaccard",
+    "semantic_near_duplicates": "not measured; lexical check does not guarantee semantic independence"
+  },
+  "payloads_ignored": true,
+  "embeddings": {
+    "train": {
+      "path": "artifacts/data/formal-v1/train/embeddings-receipt.json",
+      "sha256": "f6bf2ad0724a37d8be3fd4068aea8af78f5313b6603b59ed9ec89792388f4813",
+      "size": 21260,
+      "count": 5000,
+      "parquet_files": 79,
+      "parquet_bytes": 10359085616
+    },
+    "dev": {
+      "path": "artifacts/data/formal-v1/dev/embeddings-receipt.json",
+      "sha256": "9355f9f2179a4fe5ca6e4cfe7a90fedcda0548b5045f062f9b70a92735da4093",
+      "size": 2296,
+      "count": 8,
+      "parquet_files": 1,
+      "parquet_bytes": 18111049
+    },
+    "final-test": {
+      "path": "artifacts/data/formal-v1/final-test/embeddings-receipt.json",
+      "sha256": "7b275447922fad29733ef5f8d78fd36a922801c659be27cd9ee3bac79f66f09f",
+      "size": 2335,
+      "count": 32,
+      "parquet_files": 1,
+      "parquet_bytes": 69383848
+    }
+  }
+}

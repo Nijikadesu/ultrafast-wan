@@ -1,0 +1,39 @@
+{
+  "diffusers": {
+    "repo": "https://github.com/huggingface/diffusers",
+    "revision": "0f252be0ed42006c125ef4429156cb13ae6c1d60",
+    "tag": "v0.35.1",
+    "file": "convert_wan_to_diffusers.py",
+    "sha256": "9ac719cd373bfa9339ca2f01aa69e62acea0e65988a5a54cc74377257535c49c",
+    "local_path": "artifacts/conversion-source/convert_wan_to_diffusers.py"
+  },
+  "wan_t5": {
+    "repo": "https://github.com/Wan-Video/Wan2.1",
+    "revision": "9737cba9c1c3c4d04b33fcad41c111989865d315",
+    "file": "wan/modules/t5.py",
+    "sha256": "8b0cebf3192c542f92a344255a06c203df3ba24160715899a055cc8de0cd930f",
+    "local_path": "artifacts/conversion-source/wan_t5.py"
+  },
+  "native_repo": "Wan-AI/Wan2.1-T2V-1.3B",
+  "native_revision": "020b9e59db399efa534e408fb295b14a75700daf",
+  "native_files": [
+    {
+      "path": "Wan2.1_VAE.pth",
+      "size": 507609880,
+      "sha256": "38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981"
+    },
+    {
+      "path": "diffusion_pytorch_model.safetensors",
+      "size": 5676070424,
+      "sha256": "96b6b242ca1c2f24e9d02cd6596066fab6d310e2d7538f33ae267cb18d957e8f"
+    },
+    {
+      "path": "models_t5_umt5-xxl-enc-bf16.pth",
+      "size": 11361920418,
+      "sha256": "7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d"
+    }
+  ],
+  "reference_repo": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+  "reference_revision": "0fad780a534b6463e45facd96134c9f345acfa5b",
+  "dtype_policy": "preserve-native"
+}

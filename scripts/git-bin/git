@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Only Git gets this project-local XDG overlay. HOME and the shell's existing
+# XDG settings, shared Git config, identity and credentials stay unchanged.
+set -euo pipefail
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+real_git="${UF_GIT_REAL:-/usr/bin/git}"
+if [[ "$real_git" == "$project/scripts/git-bin/git" || ! -x "$real_git" ]]; then
+    printf 'Invalid original Git executable\n' >&2
+    exit 2
+fi
+git_config_home="${UF_GIT_CONFIG_HOME:-$project/configs/local-git}"
+if [[ -f "$git_config_home/git/config" ]]; then
+    export XDG_CONFIG_HOME="$git_config_home"
+fi
+exec "$real_git" "$@"

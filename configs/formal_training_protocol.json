@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "protocol_version": "formal-dmd2-v1",
+  "scope": "formal-training",
+  "status": "draft",
+  "dataset_version": "formal-v1",
+  "asset_variant": "native-conversion-v1",
+  "overlay": {
+    "path": "configs/train/formal_dmd2.json",
+    "sha256": "8aca1dc788980895f5e150f9b283d7544cb0d93be0e6d0bb32b3c3bccf57fd09"
+  },
+  "dataset_manifest": {
+    "path": "data/protocol/formal-v1/manifest.json",
+    "sha256": "5882856ae9a70e50d5d34690c32a01e7ab5cf35dfac17e40a71dd1b980a25b76"
+  },
+  "data_receipt": {
+    "path": "artifacts/data/formal-v1/train/embeddings-receipt.json",
+    "sha256": "f6bf2ad0724a37d8be3fd4068aea8af78f5313b6603b59ed9ec89792388f4813",
+    "size": 21260
+  },
+  "training": {
+    "seed": 1000,
+    "max_outer_iterations": 4000,
+    "generator_update_interval": 5
+  },
+  "budget": {
+    "status": "pending",
+    "max_wall_hours": 36,
+    "max_gpu_hours": 144,
+    "basis": {
+      "path": "runs/day1-smoke/acceptance.json",
+      "sha256": "PENDING_MEASURED_SMOKE_REPORT_SHA256"
+    }
+  },
+  "preparation_note": "Formal prompt splits and all 5040 embeddings validated. No formal training is authorized or started. Four-GPU preflight/NCCL/smoke and measured budget remain pending."
+}

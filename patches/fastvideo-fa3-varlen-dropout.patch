@@ -1,0 +1,26 @@
+diff --git a/fastvideo/attention/utils/flash_attn_no_pad.py b/fastvideo/attention/utils/flash_attn_no_pad.py
+index 681033f1d6fdf3dbf07f157239752b1aeddb26c3..e029fc63565dbea6a925f9cc2f9ffb4dedf866d0 100644
+--- a/fastvideo/attention/utils/flash_attn_no_pad.py
++++ b/fastvideo/attention/utils/flash_attn_no_pad.py
+@@ -163,6 +163,9 @@ def flash_attn_varlen_qk_no_pad(
+     softmax_scale: float | None = None,
+     deterministic: bool = False,
+ ) -> torch.Tensor:
++    if _FA_VARLEN_VERSION == "3" and dropout_p != 0.0:
++        raise ValueError("FlashAttention 3 varlen supports only dropout_p=0.0")
++    backend_kwargs = {} if _FA_VARLEN_VERSION == "3" else {"dropout_p": dropout_p}
+     batch_size, q_seqlen, nheads, _ = query.shape
+ 
+     query_unpad, q_indices, cu_seqlens_q, max_seqlen_q, _ = unpad_input(rearrange(query, "b s h d -> b s (h d)"),
+@@ -182,10 +185,10 @@ def flash_attn_varlen_qk_no_pad(
+         cu_seqlens_k,
+         max_seqlen_q,
+         max_seqlen_k,
+-        dropout_p=dropout_p,
+         softmax_scale=softmax_scale,
+         causal=causal,
+         deterministic=deterministic,
++        **backend_kwargs,
+     )
+ 
+     output = rearrange(

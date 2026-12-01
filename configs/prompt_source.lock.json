@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "dataset_version": "formal-v1",
+  "source": {
+    "repo_id": "gdhe17/Self-Forcing",
+    "revision": "f48227f5ec5bf61819d498ca2ae85d6480a892be",
+    "filename": "vidprom_filtered_extended.txt",
+    "url": "https://huggingface.co/gdhe17/Self-Forcing/resolve/f48227f5ec5bf61819d498ca2ae85d6480a892be/vidprom_filtered_extended.txt",
+    "size_bytes": 145875068,
+    "sha256": "7896742f468bc8aef9e4547424d1ce0a951acdb2a82233790155401a99bf5aa5",
+    "license": "CC-BY-NC-SA-4.0",
+    "original_vidprom_license": "CC-BY-NC-4.0",
+    "readme_url": "https://huggingface.co/gdhe17/Self-Forcing/resolve/f48227f5ec5bf61819d498ca2ae85d6480a892be/README.md",
+    "paper_url": "https://self-forcing.github.io/static/self_forcing.pdf",
+    "local_path": "artifacts/datasets/self-forcing-f48227f/vidprom_filtered_extended.txt"
+  },
+  "selection": {
+    "algorithm": "keyword-coverage-round-robin-v1",
+    "seed": 20261201,
+    "subject_classes": ["human", "animal", "flora", "landscape", "architecture", "transport", "object_food", "fantasy_other"],
+    "train_per_subject": 625,
+    "dev_per_subject": 1,
+    "final_test_per_subject": 4,
+    "min_words": 20,
+    "max_words": 220,
+    "length_bins": [80, 140],
+    "near_duplicate_shingle_words": 3,
+    "near_duplicate_jaccard_threshold": 0.8,
+    "normalization": "NFKC, casefold, alphanumeric tokenization, whitespace collapse",
+    "balance_claim": "Equal coarse keyword-subject quotas and round-robin length/motion/camera coverage; not semantic uniformity or the paper's full data scale"
+  },
+  "output_root": "data/protocol/formal-v1",
+  "embedding_root": "artifacts/data/formal-v1",
+  "evaluation_seeds": [2026, 2027],
+  "redistribution": "Full source and selected prompts stay ignored; public code license does not cover data"
+}

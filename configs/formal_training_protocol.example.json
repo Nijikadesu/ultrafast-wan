@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "protocol_version": "formal-dmd2-v1",
+  "scope": "formal-training",
+  "status": "draft",
+  "dataset_version": "formal-v1",
+  "asset_variant": "native-conversion-v1",
+  "overlay": {
+    "path": "configs/train/formal_dmd2.json",
+    "sha256": "PENDING_REAL_FILE_SHA256"
+  },
+  "dataset_manifest": {
+    "path": "data/protocol/formal-v1/manifest.json",
+    "sha256": "PENDING_REAL_FILE_SHA256"
+  },
+  "data_receipt": {
+    "path": "artifacts/data/formal-v1/train/embeddings-receipt.json",
+    "sha256": "PENDING_REAL_FILE_SHA256"
+  },
+  "training": {
+    "seed": 1000,
+    "max_outer_iterations": 4000,
+    "generator_update_interval": 5
+  },
+  "budget": {
+    "status": "pending",
+    "max_wall_hours": 36,
+    "max_gpu_hours": 144,
+    "basis": {
+      "path": "runs/day1-smoke/acceptance.json",
+      "sha256": "PENDING_MEASURED_SMOKE_REPORT_SHA256"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+      "role": "teacher_student_critic_initialization",
+      "revision": "0fad780a534b6463e45facd96134c9f345acfa5b",
+      "status": "revision_resolved_assets_not_verified",
+      "local_path": "artifacts/models/Wan2.1-T2V-1.3B-Diffusers-Upstream",
+      "asset_manifest": "configs/wan_teacher_assets.json"
+    },
+    {
+      "id": "FastVideo/FastWan2.1-T2V-1.3B-Diffusers",
+      "role": "public_reference_only",
+      "revision": null,
+      "status": "not_downloaded_revision_unresolved",
+      "local_path": "artifacts/models/FastWan2.1-T2V-1.3B-Diffusers"
+    },
+    {
+      "id": "Wan-AI/Wan2.1-T2V-1.3B",
+      "artifact_id": "native-conversion-v1",
+      "source_provider": "modelscope",
+      "role": "teacher_student_critic_initialization_converted",
+      "revision": "020b9e59db399efa534e408fb295b14a75700daf",
+      "status": "converted_cpu_validated",
+      "local_path": "artifacts/models/Wan2.1-T2V-1.3B-Diffusers",
+      "asset_manifest": "configs/wan_converted_assets.json",
+      "conversion_lock": "configs/wan_conversion.lock.json",
+      "dtype_policy": "preserve-native"
+    }
+  ]
+}

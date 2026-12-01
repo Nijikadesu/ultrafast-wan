@@ -1,0 +1,80 @@
+{
+  "generator": {
+    "model_path": "OVERRIDDEN_BY_CALLER",
+    "trust_remote_code": false,
+    "engine": {
+      "num_gpus": 1,
+      "execution_backend": "mp",
+      "use_fsdp_inference": false,
+      "disable_autocast": false,
+      "enable_stage_verification": true,
+      "parallelism": {
+        "tp_size": 1,
+        "sp_size": 1
+      },
+      "offload": {
+        "dit": false,
+        "dit_layerwise": false,
+        "text_encoder": false,
+        "image_encoder": false,
+        "vae": false,
+        "pin_cpu_memory": false,
+        "lazy_module_load": false
+      },
+      "compile": {
+        "enabled": false,
+        "text_encoder_enabled": false,
+        "vae_enabled": false,
+        "audio_vae_enabled": false
+      }
+    },
+    "pipeline": {
+      "workload_type": "t2v",
+      "components": {
+        "override_pipeline_cls_name": "WanPipeline"
+      },
+      "experimental": {
+        "attention_backend": "FLASH_ATTN",
+        "flow_shift": 3.0,
+        "dit_precision": "bf16",
+        "precision": "bf16",
+        "text_encoder_precisions": [
+          "fp32"
+        ],
+        "vae_precision": "fp32",
+        "vae_decode_precision": "bf16",
+        "vae_tiling": false,
+        "vae_sp": false,
+        "VSA_sparsity": 0.0
+      }
+    }
+  },
+  "request": {
+    "prompt": "A yellow sailboat glides slowly across a calm blue lake. Gentle waves follow the boat. The camera remains still in daylight.",
+    "negative_prompt": "Bright tones, overexposed, static, blurred details, subtitles, style, works, paintings, images, static, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, misshapen limbs, fused fingers, still picture, messy background, three legs, many people in the background, walking backwards",
+    "sampling": {
+      "num_videos_per_prompt": 1,
+      "seed": 2026,
+      "max_sequence_length": 512,
+      "num_frames": 77,
+      "height": 448,
+      "width": 832,
+      "fps": 16,
+      "num_inference_steps": 50,
+      "guidance_scale": 3.0,
+      "batch_cfg": false
+    },
+    "runtime": {
+      "enable_teacache": false,
+      "return_trajectory_latents": false,
+      "return_trajectory_decoded": false
+    },
+    "output": {
+      "output_path": "OVERRIDDEN_BY_CALLER",
+      "save_video": true,
+      "return_frames": false,
+      "return_state": false,
+      "return_samples": false
+    }
+  }
+}

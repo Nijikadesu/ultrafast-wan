@@ -1,0 +1,66 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+configs/local.env
+configs/local.gitconfig
+configs/local-git/
+._*
+*.pem
+*.key
+*token*.local
+.workspace-env/
+
+# Dependencies, environments, caches and generated artifacts
+third_party/
+.runtime/
+.venv/
+artifacts/
+runs/
+checkpoints/
+weights/
+downloads/
+data/processed/
+data/private/
+results/raw/
+results/generated/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.parquet
+*.mp4
+*.mov
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.DS_Store
+
+# Report build outputs
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+
+# Frozen prompt payloads are reproducible from public pinned sources
+data/protocol/
+
+# Machine-generated conversion evidence; regenerate with validate_wan_conversion.py.
+configs/wan_converted_assets.json
+# Local backups, telemetry and private connection settings
+*.bundle
+*.sqlite
+*.sqlite3
+wandb/
+tensorboard/
+.ssh/
+.aws/
+configs/local-private/
