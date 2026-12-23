@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "formulation_in_progress",
+  "scope": "development_check; not an official RBA verdict",
+  "task": "Wan2.1 T2V 1.3B FastVideo DMD2 training",
+  "target_world_size": 4,
+  "local_world_size": 1,
+  "per_rank_batch": 1,
+  "gradient_accumulation_steps": 1,
+  "shape": {"frames": 77, "height": 448, "width": 832},
+  "masters": "fp32",
+  "compute": "upstream BF16 FSDP compute",
+  "generator_update_interval": 5,
+  "fixed_semantics": ["prompt split and order", "losses", "learning rates", "optimizer state", "RNG", "EMA cadence and arithmetic", "checkpoint recovery", "validation frequency"],
+  "allowed_initial_tiers": ["N0"],
+  "evaluation": {
+    "profiling": "real Trainer, both critic-only and student-update phases; profiler timings are not performance verdicts",
+    "component_checks": "all values bitwise equal, unchanged source parameters and RNG, repeated updates and state roundtrip; diagnostic only",
+    "target_acceptance": "frozen Wan adapter and official numerics; baseline repeatability and negative controls; independent B-C-B; real checkpoint/resume and event-inclusive validation",
+    "timing": {"warmup_steps": 20, "window_steps": 35, "windows": 3},
+    "four_rank_end_to_end": "pending allocated hardware"
+  }
+}

@@ -91,3 +91,88 @@ User authorized formal data/splits, single-GPU embeddings, formal launch prepara
 | ID | Owner | Status | Scope | Evidence |
 | --- | --- | --- | --- | --- |
 | LOCAL-MAIN-CLEAN | Project maintainer | done | Portable activation/launcher, sanitized docs, ignored generated conversion manifest, clean root main, dependency lock index | `runs/privacy-cleanup/`; offline regression and clean-history audit |
+
+| ID | Owner | Status | Scope | Evidence |
+| --- | --- | --- | --- | --- |
+| DMD-POSTMORTEM | Project maintainer | done | Diagnose post-training tracker failure; inspect checkpoint metadata/shard bounds and final video decodes | docs/validation/dmd-run-postmortem-2026-12-01.md; private audit under runs/dmd-postmortem |
+
+## Student export and same-GPU inference comparison (2026-12-06)
+
+| ID | Owner | Status | Scope | Evidence |
+| --- | --- | --- | --- | --- |
+| STUDENT-4000-VERIFY | Project maintainer | done | Preserve interrupted export; complete student extraction, independent full CPU reload/DCP equality, then H100 student/teacher inference comparison | docs/validation/student-export-comparison-2026-12-06.md; runs/student-export-4000/; runs/student-teacher-comparison-20261206-r2/ |
+
+## Training RBA investigation (2026-12-06)
+
+| ID | Owner | Status | Scope | Evidence |
+| --- | --- | --- | --- | --- |
+| TRAIN-RBA-WAN | Project maintainer | single-GPU development complete; formal gates pending | RBA usage, real Trainer profile, EMA component checks and 3×15-iteration B–C–B screen complete; observed 9.80% lower event-excluded time; whole-training repeatability and four-rank acceptance pending | rba/training/; docs/validation/training-rba-2026-12-06.md; runs/rba-training-20261206/ |
+| TRAIN-RBA-LOOP | Project maintainer | in_progress | Owner-authorized iterative single-H100 infra optimization; preserve v1 evidence; test async EMA and profile-led candidates, reject semantic changes | src/ultrafast_wan/{async_ema,deferred_grad_clip,partial_checkpoint_wan,attention_checkpoint_wan,fsdp_residency,compiled_residual,copy_stream_ema}.py; rba/training/loop_*; tests/test_rba_development.py; docs/validation/training-rba-loop-2026-12-06.md; runs/rba-loop-20261206/ |
+| TRAIN-RBA-RESUME-1210 | Project maintainer | completed (single-GPU scope) | Exact five-step diagnostics; 125-iteration B–C–B accepted 1.3579×; both phase traces archived with roundtrip hashes; full-training/four-rank pending | runs/rba-loop-20261210/; docs/STATUS.md; docs/validation/training-rba-loop-2026-12-10.md |
+
+| TRAIN-RBA-SNAPSHOT-1211 | Project maintainer | completed; not adopted | Full-shape and ten-step original-state checks passed; screen difference 0.0946% below 2%; paired traces archived; incumbent unchanged | src/ultrafast_wan/snapshot_reuse_ema.py; docs/validation/training-rba-loop-2026-12-11.md; runs/rba-loop-20261211/ |
+
+## Training acceleration design summary (2026-12-11)
+
+| ID | Owner | Status | Scope | Evidence |
+| --- | --- | --- | --- | --- |
+| TRAIN-ACCEL-SUMMARY | Project maintainer | completed | Human-readable effective-design summary, core insights, measured gains and representative agent trajectory; documentation only | docs/TRAINING_ACCELERATION.md; docs/INDEX.md; docs/STATUS.md; repository static/link and diff checks |
+
+## Inference bottleneck optimization (2026-12-11)
+
+| ID | Owner | Status | Scope | Evidence |
+| --- | --- | --- | --- | --- |
+| INFER-PROFILE-1211 | Project maintainer | completed | Profile-led VAE affine fusion: independent B–C–B 1.0283×, 33 exact requests; baseline/candidate traces archived; explicit opt-in only | rba/inference/; src/ultrafast_wan/inference_vae_affine.py; [evidence](validation/inference-optimization-2026-12-11.md) |
+| INFER-RESIDUAL-1211 | Project maintainer | completed | DiT residual/layout fusion: incremental 1.0400×, cumulative inference 1.0658×; 44 exact requests, zero residual fallback | src/ultrafast_wan/inference_residual.py; rba/inference/bench_wan.py; [evidence](validation/inference-residual-2026-12-11.md) |
+
+## 推理 1.2× 目标（2026-12-11）
+
+- INF-NUMERIC-VAE：done，当前 agent 完成 `inference_vae_rms.py`、独立质量驱动及本轮证据。用户接受微小数值误差并要求画质对照；固定四步工作量，先组件筛选，再独立完整请求计时。协议：`runs/inference-target120-20261211/protocol.json` 及独立 v2/v3。最终 1.1934×，目标 1.2× 未严格达到；完整 trace 确认每请求 580 次融合、零回退，四组画质对照落盘。126 项离线测试通过，13 个受控进程结束，占卡 0.642862 GPU·小时；见 [报告](validation/inference-numeric-fusion-2026-12-11.md)。所有版本保留，原 exact baseline/judge 保持冻结。
+
+## 课程步数消融入口（2026-12-11）
+
+- STEP-ABLATION-2GPU：done，当前 agent 完成 `step_ablation.py`、串行 Bash 入口、离线测试及使用文档。1/2/10 步独立原始初始化，两卡 batch1×累积2，每组4000轮，保存完整状态。131 项离线测试、三组真实 recipe CPU 合并与冻结数据检查通过；开发未启动训练，实际两卡与恢复待验收。见 [启动说明](STEP_ABLATION.md)。
+
+- [x] STEP-ABLATION-ALIGN：对照实际旧启动器、历史四步 runtime 与旧入口 prepare-only，三组均仅 8 个预期字段差异；补齐运行环境。证据：`runs/step-ablation-script-validation/launcher-alignment.json`。仅 CPU 校验，未启动训练。
+
+- [x] STEP-ABLATION-4GPU：准备四卡 2→10 步串行入口及 rank-aware checkpoint 校验；显式关闭隐式 W&B tracker，保留原上游锁。验收记录：`runs/step-ablation-4gpu-validation/`；未运行四卡训练。
+
+- [x] STEP-ABLATION-RECOVERY-V2：复盘 2 步完成后 W&B 收尾失败；修正配置归一化遗漏，显式 trackers=[none]；添加实际解析/构建/finish 回归测试及只训练剩余 10 步的新四卡入口。旧 checkpoint 保留，证据 `runs/step-ablation-recovery-20261213/`；未执行训练。
+
+- [x] STEP-ABLATION-CKPT-CLEANUP-1214：按用户明确授权删除 8 个冗余/损坏 checkpoint，共 263,481,089,132 bytes；保留 1/2/4 步的 checkpoint-4000 与 10 步的 checkpoint-400。四份保留 checkpoint 的 DCP 分片索引范围核验通过，删除前后文件清单/大小/修改时间一致。持有各 run 的启动锁执行清理，元数据归档不含模型权重；清单与日志见 `runs/checkpoint-cleanup-20261214T040909Z/`。10 步 `--resume` 将选择 checkpoint-400；未启动训练。
+
+- [x] HELDOUT-124：冻结 32 prompts × seeds 2026/2027，导出并评测 1/2/4 步非 EMA student；统一单 H100 时间、CLIP 与基础视频指标。协议及证据：`runs/heldout-eval-v1/`。
+
+## HELDOUT-12410（完成，证据：runs/heldout-eval-v2/completion.json）
+
+核验并导出 10 步 checkpoint-4000；同卡重测 1/2/4/10 步 baseline 与 inference-agent 融合版本，质量仅评分优化视频。保留 v1 证据，新增 v2 协议，不修改测试集或模型。
+
+### HELDOUT-FIDELITY（已排队）
+
+新增独立 fidelity-v1 协议，使用各模型未加速 MP4 为参考，对优化后同 prompt/seed 视频计算 16 帧 RGB PSNR 与 Gaussian SSIM。仅衡量加速保真度，主报告完成后 CPU 串行执行，不干扰推理计时；协议与队列日志在 runs/heldout-eval-v2/。FID/FVD 尚未启动，缺少真实视频参考集。
+
+### HELDOUT-TEACHER（已排队，2026-12-15）
+
+用户授权使用 50 步 teacher 作为参考。固定 teacher-reference-v1 协议与评分模型 revision/hash；新增 teacher 64 视频生成、FID pool2048 / I3D FVD-16 与 CPU 预检脚本。旧评分/报告等待器已停止，统一队列等待 student 完成后顺序执行 teacher、分布评分、MUSIQ/CLIP、报告、PSNR/SSIM。teacher 尚未执行，不声明指标通过。证据在 runs/heldout-eval-v2/teacher-queue.log 与 teacher-protocol.json。
+
+## EVAL-FIGURES（完成，2026-12-17）
+
+使用已生成 teacher 与优化 student 视频制作 64 组横向模型/纵向时间对照；每类首条 seed2026 作为正文 8 图。补充固定中央 crop 的 agent 对照、效率与质量图、PPTX。CPU 抽帧，保持冻结评分与视频不变，产物在 ignored artifacts/presentation/heldout-v2。
+
+配图验收：64 张时序对照、8 张正文图、160 张原尺寸抽帧、2 张固定局部对照、3 组 PNG/SVG/PDF 图表、13 页 PPTX 与正文图片 ZIP 已生成；PNG 解码、所有 manifest 哈希、PPT 页数与形状边界检查通过。证据：runs/heldout-eval-v2/figures-validation.json。报告已嵌入推荐图；未改模型、测试集或评分结果。
+
+## EVAL-FIGURES-MINIMAL（完成）
+
+按用户要求重新排版全部 64 个已测 prompt/seed，只保留 teacher/student 步数列标、第 0/25/51/76 帧行标与底部完整 prompt。从已校验图集逐像素复用帧图，不改变视频或评分；导出全量 PNG、ZIP 和 64 页图片型 PPT。
+
+极简版验收：全部 64 张 PNG 与 64 页 PPT 已生成，全量图片 ZIP/离线索引齐备；1280 个帧图块保存后逐像素一致，完整 prompt 未截断，来源与产物哈希落盘。证据：runs/heldout-eval-v2/minimal-figures-validation.json。依赖免费静态检查与 git diff --check 通过；报告已切换极简图。
+
+## EVAL-RAW-FRAMES（完成，2026-12-17）
+
+按用户要求导出全部已测 case 的独立原尺寸 PNG，不拼图、不加标注；覆盖 teacher 50 步及优化 student 1/2/4/10 步。工具：`tools/export_evaluation_frames.py`；产物与校验记录保持 ignored。
+
+验收：1280 张 832×448 独立 PNG，32 prompts × 2 seeds × 5 models × 4 frames；源视频 SHA256、PNG 与解码 RGB 逐像素一致、ZIP CRC 校验通过。下载包：`artifacts/presentation/raw-evaluation-frames.zip`；证据：`runs/heldout-eval-v2/raw-frames-validation.json`。CPU 导出，未修改视频、模型或评分。
+
+## SOURCE-PUBLISH（2026-12-23）
+
+整理训练/推理优化、步数消融、评测与抽帧工具、配置、测试和配套文档，按用户授权提交并推送 main。扫描未发现真实工作区绝对路径、服务器名或常见密钥模式；产物、数据、权重与第三方源码未纳入索引。`python3 tools/verify.py`：134 tests，1 skipped，其余通过；静态检查与 diff whitespace 检查通过。未重新运行 GPU 实验。

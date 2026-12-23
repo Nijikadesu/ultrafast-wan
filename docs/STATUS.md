@@ -2,6 +2,46 @@
 
 ## 当前里程碑
 
+**核心源码整理（2026-12-23）**：训练与推理优化、消融启动器、评测和图片导出脚本及配套文档纳入版本控制；本次离线检查 134 tests，1 skipped，其余通过。模型、数据、运行产物保持忽略；第三方依赖保持锁定索引方式。
+
+**独立帧图片包完成（2026-12-17）**：按用户最新要求取消拼图交付，全部 32 prompts × 2 seeds × teacher/student 五模型 × 四帧，共 1280 张原尺寸 PNG 已打包。无文字、缩放或裁剪，按 case/seed/模型分目录并附 prompt.txt。`artifacts/presentation/raw-evaluation-frames.zip` 的 CRC 及解码 RGB 一致性校验通过；证据：`runs/heldout-eval-v2/raw-frames-validation.json`。
+
+**全量极简配图完成（2026-12-17）**：按用户新要求，64 个已测 prompt/seed 全部重排，仅保留步数列标、帧号行标与底部完整 prompt。全量 PNG/ZIP、64 页 PPT 与离线浏览页位于 `artifacts/presentation/heldout-minimal/`；1280 个帧块逐像素一致，未修改视频或指标。报告已改用极简配图。
+
+**报告配图完成（2026-12-17）**：已生成 teacher 与 1/2/4/10 步的 64 组同 prompt/seed 时序对照、8 组固定分层正文样本、agent 局部对照及效率/质量图，共 13 页图片型 PPT。原尺寸帧、PNG、SVG/PDF、图注、离线图集与 ZIP 均在 ignored `artifacts/presentation/heldout-v2/`；源视频哈希、图像解码和 PPT 结构检查通过，见 [带配图报告](HELDOUT_EVALUATION_V2.md)。
+
+**四模型优化前后评测（2026-12-15，完成）**：1/2/4/10 步第 4000 轮非 EMA student，共 512 视频生成及优化后 256 视频评分完成；效率与质量分别报告，源码/协议哈希和同卡身份复核通过。见 [四模型结果](HELDOUT_EVALUATION_V2.md)。
+
+**1/2/4 步冻结测试集评测完成（2026-12-14）**：32 prompts × 2 seeds × 3 模型，共 192 视频全帧解码与评分通过；同一单 H100 请求中位数 3.541/4.134/5.359 秒，CLIP 均值 0.3077/0.3215/0.3214。32 条 prompt 均超过 CLIP 77-token 上限，因此仅表示前段文本匹配，不是整体画质等价证明。全部为非 EMA 第 4000 轮 student，见 [评测报告](HELDOUT_EVALUATION.md)。
+
+**步数消融 checkpoint 核验与清理（2026-12-14）**：1/2/4 步的 checkpoint-4000 与 10 步的 checkpoint-400 均通过完成标记、rank RNG、DCP metadata 及分片索引范围核验。10 步实际已启动，在保存 checkpoint-600 时失败，该目录不完整。按用户授权删除 1/2/4 步各自的 checkpoint-3600、3800，以及 10 步的 checkpoint-200、损坏的 checkpoint-600，共 8 个目录 / 263,481,089,132 bytes；删除前后保留文件的清单、大小与修改时间一致。清理清单、少量元数据归档及执行日志位于 `runs/checkpoint-cleanup-20261214T040909Z/`；归档不含模型权重，不能恢复已删除 checkpoint。现有 10 步入口加 `--resume` 将选择 checkpoint-400；本次未启动训练。
+
+**四卡收尾修复 v2（2026-12-13）**：2 步已完成 4000 轮并保存完整结构的四 rank checkpoint，W&B 收尾失败令 10 步未启动。上一版清空 project_name 会被解析器补回 fastvideo，原修复结论撤回。现改为显式 trackers=[none]，新增只跑剩余 10 步入口；CPU 回归覆盖实际配置归一化、tracker 构建与 finish。旧产物保留，新目录 v2；未启动训练。见 [恢复说明](STEP_ABLATION.md)。
+
+**四卡步数消融入口（2026-12-12）**：新增 2→10 步串行入口，4 卡 × batch 1 × 累积 1，每组 4000 轮，独立目录保留完整状态。尝试清空 tracker project_name 和 trackers；实际运行证实该方案无效，由上方 v2 修复取代。未启动训练，见 [启动说明](STEP_ABLATION.md)。
+
+**旧启动器对齐复核（2026-12-11）**：两卡消融配置已与用户实际旧启动器及已完成四步 runtime 逐字段比较，仅 8 个预期字段不同；补齐执行环境与日志设置。旧入口 prepare-only 已验证，未启动训练。证据见 `runs/step-ablation-script-validation/launcher-alignment.json`。
+
+**课程步数消融脚本（2026-12-11）**：两卡串行 1/2/10 步独立训练入口已实现，保持有效 batch=4，每组4000 outer iterations，输出三个独立最终 checkpoint，支持显式恢复与失败停止。默认 dry-run；本次未运行 GPU 训练，真实两卡容量/累积/恢复尚待验收。见[启动说明](STEP_ABLATION.md)。
+
+**允许微小数值误差的推理优化（2026-12-11）**：VAE 归一化/SiLU/BF16/布局融合与既有 DiT 残差组合，独立对照 **5.3176 → 4.4557 秒，1.1934×，耗时下降 16.21%**。未严格达到 1.2×；基线漂移 1.536%，latent 精确，最差视频 PSNR 57.897 dB、SSIM 0.9999853，每请求 580 次融合、零回退。四组画质对照已落盘，峰值 allocated 显存 31.149 → 29.516 GiB；默认入口不变。见[设计与证据](validation/inference-numeric-fusion-2026-12-11.md)。此前 1.0658× 是更严格的逐位一致路径，单独保留。
+
+**推理优化续轮完成（2026-12-11）**：VAE 融合 + DiT 残差/布局融合，相对同卡原始四步 student **5.28619 → 4.96001 秒，1.0658× / 耗时下降 6.17%**。残差项独立 B–C–B 增量 1.0400×，参照漂移 0.335%；四进程共 44 次精确输出通过，1,320 次实际残差融合、零回退。正常入口不默认启用。见[续轮设计与证据](validation/inference-residual-2026-12-11.md)。
+
+**推理侧瓶颈优化（2026-12-11）**：单 H100 四步 student 的 VAE 归一化后乘加融合通过独立 B–C–B，完整请求中位数 5.28648 → 5.14089 秒，**1.0283× / 耗时下降 2.75%**，基线漂移 0.51%。33 次请求 latent、原始解码张量与视频 RGB 精确一致。首次编译/形状检查有额外开销，常规入口未默认启用；基线与候选完整 trace 已校验归档，126 项离线测试、入口计划和静态检查通过，GPU 实验已退出。见[推理优化记录](validation/inference-optimization-2026-12-11.md)。
+
+当前有效训练加速设计、核心启发与 Agent 优化轨迹，统一见[训练加速设计汇总](TRAINING_ACCELERATION.md)。
+
+**训练优化续轮完成（2026-12-11，候选未采纳）**：guarded EMA snapshot reuse 通过 825 形状 × 10 次组件比较，以及对原始重复基线的十轮梯度/参数/Adam/EMA/RNG 精确诊断；真实短测保留 15 次 EMA 更新，4 次快照拷贝、11 次复用。现有组合 7.39370 → 候选 7.38671 秒/轮，仅 0.0946%，未达 2% 门槛，未追加长测或修改已选配置。两份第5/6轮 trace 已校验归档，显示传输减少但没有可确认的净提速；队列已完成。继续保留前轮 1.3579× 结果，见[续轮证据](validation/training-rba-loop-2026-12-11.md)。
+
+**训练优化复验完成（2026-12-10）**：async EMA + student/critic 双角色 FA3 attention 缓存通过单 H100 独立 B–C–B：9.79161 → 7.21100 秒/轮，**1.3579×，耗时下降 26.36%**。三组各 125 轮，稳定性、时钟、独占和工作量门禁通过；重复五轮确定性诊断的梯度/参数/Adam/EMA/CPU与CUDA RNG 全部一致。两份典型 trace（第5轮 student 更新、第6轮 critic-only）已压缩归档并校验原始哈希。GPU allocated 峰值约 53.26 → 57.27 GiB，新增固定页主机缓冲约 5.68 GB。仅代表排除保存/验证的单卡稳态；四卡、恢复和完整质量仍待验收。队列已完成，正式默认配置未改，保留其他项目优先级。见[本轮报告](validation/training-rba-loop-2026-12-10.md)及 `runs/rba-loop-20261210/evidence-index.json`。
+
+**持续训练 infra 优化（2026-12-06，进行中）**：用户明确授权单卡优化 loop。异步 EMA 已通过组件与五轮完整状态诊断；较长 B–C–B 测量全部完成，但基线中位数从 9.825 变为 11.042 秒，候选为 7.460 秒，窗口稳定性门禁未通过，暂不能验收最终加速比。延后范数读取、FSDP 驻留、无梯度 residual 融合和四 block 保留增益不足 2%；独立拷贝流无收益；更激进 block 保留触及 OOM。参考 Faster-SelfForcing，critic 30 层 FA3 attention 输出缓存已通过五轮完整状态诊断及 15 轮真实执行；均值 7.650 秒，相对早期 async 短测仅约 0.14%，未达 2% 采纳门槛，暂不启用。双角色缓存五轮数值检查通过，但速度筛选被其他项目并发占用 GPU 干扰，在加载时 OOM；不据此拒绝候选。后续 B–C–B 被空闲门禁拒绝，未计时。当前 GPU UUID 已变化，需独占时段重新取得同设备 async/双角色筛选及最终对照。原基线、正式配置与上游源码保持不变，未启动四卡或正式长训。见[优化 loop 记录](validation/training-rba-loop-2026-12-06.md)。
+
+**训练 RBA 开发验证（2026-12-06）**：用户授权查看 RBA 并尝试加速既有 DMD 训练，历史准备阶段的“不运行 RBA”不再描述本任务。已读取锁定版 RBA，完成真实单 H100 两阶段 profile；EMA 异步拷贝候选通过 825 张量形状 × 3 次逐位一致性检查，独立 B–C–B 单卡短测已全部 exit 0：基线 9.736 秒/轮、候选 8.782 秒/轮，观察到耗时下降 9.80%（不含保存/验证事件）。15 次真实 EMA 更新无回退，额外固定页主机内存约 5.68 GB；完整训练 baseline loss 本身不逐位复现，不能宣称 whole-training 数值 PASS。正常训练配置与上游基线未改。用户确认先完成单卡验证、四卡稍后提供；四卡整体提速及官方 judge 尚未验收。见[训练优化记录](validation/training-rba-2026-12-06.md)。
+
+**Student 导出与独立验证（2026-12-06）**：已确认既有正式 run 到达 4000 轮并保存 checkpoint；退出错误发生在 tracker 收尾。非 EMA student 已完整导出，825 个张量通过 Diffusers 全量加载和官方 DCP reader 逐项一致性验证；单 H100 六次独立推理与视频解码全部通过。Student 四步请求中位数 7.68 秒，teacher 50 步为 67.42 秒（8.78×）；含进程启动加载则为 157.64/217.12 秒（1.38×）。这是单提示词 smoke，不代表正式画质或常驻服务评测。下文准备阶段的 pending 描述为历史状态，当前证据见[导出与对比记录](validation/student-export-comparison-2026-12-06.md)。
+
 **正式准备阶段（2026-12-01）**：用户授权正式prompt数据与划分、单卡embeddings、正式配置/launcher、NCCL脚本及文档；明确不启动正式训练。5000/8/32数据已冻结并字节级重建一致，5040条单卡编码/逐行审计及各split真实reader批次全部通过，81shards共10,446,580,513 bytes。正式训练和四卡通信/20→40 smoke保持pending，训练预算待实测。见[DATA](DATA.md)、[TRAINING](TRAINING.md)、[NCCL](NCCL.md)。
 
 
@@ -106,3 +146,7 @@ The public source tree uses `WORKSPACE_ROOT` / `PROJECT_ROOT` and generic execut
 The clean `main` is a new root snapshot: earlier private commits are not ancestors. A recovery bundle is retained only under ignored `runs/privacy-cleanup/`; local reflogs may still reference old history. No remote push or history garbage collection was performed. See [source privacy and dependencies](SOURCE_PRIVACY.md).
 
 Cleanup validation: dependency-free regression and all configured dry-run entry plans passed; source-only export static checks passed without local assets/settings. The converted teacher receipt remains valid. Local audit results and logs are under ignored `runs/privacy-cleanup/`. No training process was started, stopped or restarted by this cleanup.
+
+## DMD run inspection (2026-12-01; supersedes earlier pending-training status)
+
+The formal run reached 4000 iterations and saved its final checkpoint/validation videos, then exited with code 1 in W&B tracker summary finalization. Three retained checkpoints passed structural checks and all eight final validation videos decoded successfully. At that inspection, full restore, standalone export and quality evaluation remained unverified; the later student export/inference evidence is recorded above. See [DMD postmortem](validation/dmd-run-postmortem-2026-12-01.md). No training was restarted or source patch applied during this inspection.
