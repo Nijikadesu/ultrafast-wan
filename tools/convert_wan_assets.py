@@ -13,7 +13,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import socket
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -209,7 +208,7 @@ def main():
         shutil.copytree(REFERENCE / name, OUTPUT / name)
     shutil.copy2(REFERENCE / "model_index.json", OUTPUT / "model_index.json")
     shutil.copy2(NATIVE / "LICENSE.txt", OUTPUT / "LICENSE.txt")
-    write_json(EVIDENCE / "conversion.json", {"status": "converted_pending_validation", "executor": socket.gethostname(),
+    write_json(EVIDENCE / "conversion.json", {"status": "converted_pending_validation",
         "utc": datetime.now(timezone.utc).isoformat(), "source_lock_sha256": sha256(LOCK),
         "tool_sha256": sha256(Path(__file__)), "output": str(OUTPUT),
         "components": [json.loads((EVIDENCE / f"{n}.json").read_text()) for n in ("transformer", "vae", "text_encoder")]})

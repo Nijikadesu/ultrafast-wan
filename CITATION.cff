@@ -1,9 +1,10 @@
 cff-version: 1.2.0
-message: "Please cite the released version and the upstream methods used in your experiments."
+message: "Please cite the source revision used in your experiments and credit the upstream methods."
 title: "UltraFastWan: Agent-Assisted Distillation and End-to-End Acceleration of Wan2.1-1.3B"
 type: software
 version: "0.1.0.dev0"
 authors:
   - family-names: "Nijikadesu"
+repository-code: "https://github.com/Nijikadesu/ultrafast-wan"
 license: MIT
-abstract: "Repository scaffold and reproducibility workflow for four-step Wan distillation and separately verified training and inference optimization. No benchmark result is asserted by this scaffold."
+abstract: "Tools for Wan2.1-T2V-1.3B distillation, training performance analysis and matched evaluation of baseline and fused inference."

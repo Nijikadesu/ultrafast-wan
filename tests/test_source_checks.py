@@ -24,7 +24,7 @@ class SourceCheckTests(unittest.TestCase):
         self.project = self.workspace / "project"
         self.checkout = self.project / "third_party" / "FastVideo"
         self.checkout.mkdir(parents=True)
-        # Git 2.25 security backports on AFS may not honor modern config env
+        # Older Git versions on shared filesystems may not honor modern config env
         # overlays. Trust exact fixture paths in a temporary XDG config only.
         xdg = self.workspace / ".git-test-xdg"
         (xdg / "git").mkdir(parents=True)

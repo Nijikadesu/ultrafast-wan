@@ -75,9 +75,13 @@ def main():
     for step,q in summary.items():
         p,s=q['psnr_db'],q['ssim']
         lines.append(f"| {step} | {p['mean']:.3f} | {p['min']:.3f} | {s['mean']:.6f} | {s['min']:.6f} |")
-    lines+=['','均匀抽取 16 帧；PSNR 使用 RGB [0,1] 全部采样像素的 MSE，先算每段视频再取均值。SSIM 使用 11×11 Gaussian 窗口、sigma=1.5、K1=0.01、K2=0.03，剔除 5 像素边缘，RGB/帧平均。逐视频结果及 prompt bootstrap 区间见 `runs/heldout-eval-v2/acceleration-fidelity.json`。这是新增描述性协议，没有事后修改融合验收阈值。','']
-    report=ROOT/'docs/HELDOUT_EVALUATION_V2.md'
-    report.write_text(report.read_text()+'\n'.join(lines))
+    lines+=['','均匀抽取 16 帧；PSNR 使用 RGB [0,1] 全部采样像素的 MSE，先算每段视频再取均值。SSIM 使用 11×11 Gaussian 窗口、sigma=1.5、K1=0.01、K2=0.03，剔除 5 像素边缘，RGB/帧平均。逐视频结果及 prompt bootstrap 区间见 `runs/heldout-eval-v2/acceleration-fidelity.json`。','']
+    report=out/'comparison.md'
+    summary_text='\n'.join(lines)
+    (out/'fidelity.md').write_text(summary_text)
+    if report.is_file():
+        with report.open('a') as handle:
+            handle.write(summary_text)
 
 if __name__=='__main__':
     main()

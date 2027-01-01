@@ -1,8 +1,6 @@
 {
   "schema_version": 1,
-  "protocol_version": "v0.1-data-frozen",
-  "freeze_status": "data_frozen_experiment_unfrozen",
-  "runtime_status": "formal_preparation_no_training",
+  "protocol_version": "wan-dmd2-heldout-v2",
   "model": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
   "geometry": {
     "num_frames": 77,
@@ -36,17 +34,13 @@
     "attention_backend": "FLASH_ATTN",
     "fa3_compile": false,
     "compute_dtype": "bf16",
-    "parameter_and_optimizer_dtype": "must_be_measured",
+    "parameter_and_optimizer_dtype": "fp32",
     "rollout_mode": "simulate",
     "preprocessed_data_type": "text_only",
     "callback_validation_seed": 1000
   },
   "data": {
     "status": "formal_prompt_splits_frozen",
-    "planned_train_prompts_min": 5000,
-    "planned_train_prompts_max": 10000,
-    "planned_dev_prompts": 8,
-    "planned_final_test_prompts": 32,
     "quality_seeds_per_prompt": 2,
     "final_test_frozen": true,
     "dataset_version": "formal-v1",
@@ -59,8 +53,6 @@
       2026,
       2027
     ],
-    "embeddings_status": "validated_single_gpu_all_splits",
-    "quality_evaluation_runner_status": "separate_2026_2027_runner_pending",
     "embedding_receipts": {
       "train": "artifacts/data/formal-v1/train/embeddings-receipt.json",
       "dev": "artifacts/data/formal-v1/dev/embeddings-receipt.json",
@@ -68,38 +60,29 @@
     }
   },
   "rba": {
-    "training_status": "adapter_not_implemented",
-    "inference_status": "adapter_not_implemented",
-    "training_budget_hours_planned": [
-      8,
-      12
-    ],
-    "inference_budget_hours_planned": [
-      4,
-      6
-    ],
-    "pipeline_budget_hours_max": 4,
-    "training_statistical_baseline_seeds_min": 6,
-    "candidate_paired_seeds": 1,
-    "judge_thresholds_status": "must_be_frozen_before_candidates"
+    "method": "ResearchBoost-Agent",
+    "implementation": "project-local Wan benchmarks",
+    "disclosure": "rba/README.md",
+    "official_judge_run": false
   },
-  "experiment_ids": [
-    "D0",
-    "D1",
-    "T0",
-    "T1",
-    "I0",
-    "I1",
-    "I2",
-    "I3",
-    "S0"
-  ],
   "timing": {
     "include_new_prompt_text_encoding": true,
     "include_vae_and_mp4_export": true,
     "cold_start_reported_separately": true,
     "exclusive_gpu_required": true,
-    "planned_latency_prompts": 16,
-    "planned_repeats": 3
+    "student_steps": [
+      1,
+      2,
+      4,
+      10
+    ],
+    "checkpoint_iteration": 4000,
+    "ema": false,
+    "requests_per_variant": 64,
+    "warmup_requests_per_process": 1,
+    "variants": [
+      "baseline",
+      "optimized"
+    ]
   }
 }

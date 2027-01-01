@@ -1,18 +1,32 @@
-"""One-off, read-only DCP student extraction; never export optimizer or EMA as student."""
+"""Extract the non-EMA student from a completed step-ablation checkpoint."""
 from pathlib import Path
-import ast,collections,gc,hashlib,io,json,math,os,re,shutil,sys
+import argparse
+import ast, collections, gc, hashlib, io, json, math, os, re, shutil, sys
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--steps', type=int, choices=[1, 2, 10], required=True)
+parser.add_argument('--run-root', type=Path, help='Training output root containing steps-K directories')
+parser.add_argument('--execute', action='store_true')
+args = parser.parse_args()
+default_root = 'runs/step-ablation-v1' if args.steps == 1 else 'runs/step-ablation-4gpu-v2'
+run_root = root / (args.run_root or default_root)
+checkpoint = (run_root / f'steps-{args.steps}' / 'checkpoint-4000').resolve()
+if root not in checkpoint.parents:
+    parser.error('The checkpoint must stay inside the project')
+if not args.execute:
+    print('Plan: export non-EMA student from', checkpoint.relative_to(root))
+    raise SystemExit(0)
+
 import torch
 import torch.distributed.checkpoint as dcp
 from safetensors import safe_open
 from safetensors.torch import save_file
-import argparse
-p=argparse.ArgumentParser();p.add_argument('--steps',type=int,choices=[1,2,10],required=True);p.add_argument('--execute',action='store_true');args=p.parse_args()
-if not args.execute:
- print('Plan: export non-EMA student for',args.steps,'steps');raise SystemExit(0)
-root=Path.cwd(); sys.path.insert(0,str(root/'src'))
-from ultrafast_wan.day1 import require_complete_checkpoint,require_verified_teacher_receipt
+
+sys.path.insert(0, str(root / 'src'))
+from ultrafast_wan.day1 import require_verified_teacher_receipt
 from ultrafast_wan.source_checks import verify_source
-checkpoint=root/('runs/step-ablation-v1/steps-1/checkpoint-4000' if args.steps==1 else 'runs/step-ablation-4gpu-v1/steps-2/checkpoint-4000' if args.steps==2 else 'runs/step-ablation-4gpu-v2/steps-10/checkpoint-4000')
+
 base=root/'artifacts/models/Wan2.1-T2V-1.3B-Diffusers'
 out=root/f'artifacts/models/wan-dmd2-{args.steps}step-4000-student'
 evidence=root/f'runs/heldout-eval-v1/export-{args.steps}';evidence.mkdir(parents=True,exist_ok=True)

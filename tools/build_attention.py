@@ -25,8 +25,7 @@ from ultrafast_wan.environment import (
     verify_fa3_checkout, verify_wheel,
 )
 
-# Official PyPI release metadata, checked on 2026-11-30. The direct source URL
-# and its hash make the FA2 source independent of a mutable package index.
+# Pin the official FA2 source URL and checksum independently of the package index.
 FA2_VERSION = "2.8.1"
 FA2_SDIST_SHA256 = "0ff003899fcb244f357905b04f622d5c9736887126dd6675f8f4bc52954e3923"
 FA2_SDIST_URL = (

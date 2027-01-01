@@ -41,7 +41,38 @@ build/
 dist/
 .DS_Store
 
-# Report build outputs
+# Local documents, archives and editor state
+*.pdf
+*.tex
+*.bib
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.keynote
+*.pages
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.bak
+*.swp
+.idea/
+.vscode/
+.history/
+.local/
+notes/
+logs/
+configs/*.local.*
+*.p12
+*.pfx
+*.kubeconfig
+.netrc
+*.env
+!configs/local.env.example
+
+# Typesetting outputs
 *.aux
 *.bbl
 *.blg

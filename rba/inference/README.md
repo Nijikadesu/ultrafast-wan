@@ -1,24 +1,32 @@
-# Inference optimization task
+# Inference profiling and numerical checks
 
-Bounded single-H100 profiling and development screens are implemented. The normal inference entry point is unchanged; an experimental candidate is never enabled implicitly. These checks are not the official RBA quality judge or a service benchmark.
+Profiling and candidate validation use a four-step student with a fixed prompt, seed, precision and shape. The [held-out benchmark](../../docs/EXPERIMENTS.md) evaluates the selected path on four independently trained students.
 
-`profile_wan.py` loads the frozen exported student once, measures first and warm new-prompt requests, checks repeated outputs, and captures one full-pipeline trace. `bench_wan.py` compares every latent, raw decoded tensor and decoded RGB hash against that original baseline. Both require `--execute`; a dry-run only previews the plan. Use a new output directory for each execution.
+| Program | Purpose |
+| --- | --- |
+| [profile_wan.py](profile_wan.py) | Load one student, measure first and warm requests, check repeated outputs and capture a pipeline trace. |
+| [summarize_trace.py](summarize_trace.py) | Aggregate kernel time by pipeline stage. |
+| [bench_wan.py](bench_wan.py) | Check exact outputs for the original, `vae-affine` and `vae-residual` paths. |
+| [bench_quality_activation_layout.py](bench_quality_activation_layout.py) | Compare the layout-aware VAE fusion and residual update with saved latent and raw output references. |
+
+Provide a resolved inference configuration and a fresh output path. These examples preview the workload. GPU execution additionally needs `--execute`.
 
 ```bash
-python rba/inference/profile_wan.py --config "$CONFIG" --output "$NEW_OUTPUT"
-python rba/inference/bench_wan.py --config "$CONFIG" --output "$NEW_OUTPUT" \
+python rba/inference/profile_wan.py --config "$CONFIG" --output runs/inference-profile
+python rba/inference/bench_wan.py --config "$CONFIG" --output runs/inference-check \
   --reference "$BASELINE_RESULTS" --variant baseline
-python rba/inference/summarize_trace.py "$TRACE_GZ" --output "$NEW_SUMMARY"
 ```
 
-Freeze config, model receipts, source hashes, prompts, seed and hardware before measuring. Preserve four steps, precision and dimensions. Profile runs are excluded from speed measurements. Final adoption requires independent baseline/candidate/baseline measurements with a predeclared benefit and drift gate; new prompts include actual text encoding and MP4 saving. First-request compilation and verification costs are reported separately.
+## Four-step development checks
 
-GPU execution needs an idle-device guard, a time budget and telemetry. Yield only the experiment's own process group when another GPU workload appears. Generated evidence stays in ignored `runs/`.
+The VAE kernel combines normalization, affine scaling, SiLU and BF16 output storage. It reads the actual time and channel strides. The DiT kernel combines the gated residual with the layout conversion. The VAE reduction order can change floating-point outputs. The development check used four prompts, seed 2026 and uncompressed output tensors.
 
-See [workflow](../../docs/WORKFLOW.md) and [acceptance gates](../../docs/ACCEPTANCE.md).
+| Metric | Required | Worst observed |
+| --- | ---: | ---: |
+| Denoising latents | Exact | Exact |
+| Video PSNR | ≥ 45 dB | 57.897 dB |
+| Worst-frame PSNR | ≥ 40 dB | 55.860 dB |
+| Pooled SSIM | ≥ 0.995 | 0.9999853 |
+| Temporal error RMSE | ≤ 0.005 | 0.001724 |
 
-The explicit experimental option is `--variant vae-affine`. It installs the local VAE affine fusion only in this benchmark process, with first-live exact checks and fallback for unsupported inputs. Its first request includes compilation and checks. The normal application entry point stays unchanged.
-
-See the [measured inference report](../../docs/validation/inference-optimization-2026-12-11.md): 1.0283× warm end-to-end speedup on the frozen development workload, with exact outputs. This is not a general shape/precision guarantee.
-
-The combined option `--variant vae-residual` additionally fuses the DiT MLP residual update and its layout conversion. It requires all 120 residual calls per four-step request to use the candidate, with zero fallback, plus exact original output hashes. Unsupported workloads fail the benchmark gate. See the [follow-up report](../../docs/validation/inference-residual-2026-12-11.md): incremental 1.0400× and directly measured cumulative 1.0658× on the same development workload. This remains opt-in and does not alter training.
+Pooled SSIM uses 4 × 4 spatial averaging and a 7 × 7 window. The [held-out fidelity results](../../docs/HELDOUT_EVALUATION_V2.md) use decoded MP4 frames and a different SSIM window. See the [RBA disclosure](../README.md) for the scope of the tools.

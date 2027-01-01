@@ -7,11 +7,11 @@ def main():
  if not a.execute:print('Plan: 32 prompts x 2 seeds x 5 models x 4 native frames = 1280 PNGs, ZIP');return
  import av
  from PIL import Image
- out=ROOT/'artifacts/presentation/raw-evaluation-frames';out.mkdir(parents=True,exist_ok=False)
+ out=ROOT/'artifacts/evaluation/raw-evaluation-frames';out.mkdir(parents=True,exist_ok=False)
  run=ROOT/'runs/heldout-eval-v2';indices=[0,25,51,76]
  prompts=[json.loads(s) for s in (ROOT/'data/protocol/formal-v1/final-test.jsonl').read_text().splitlines()]
  models=[('teacher_50steps',run/'teacher/steps-50')]+[(f'student_{s}steps',run/'optimized'/f'steps-{s}') for s in [1,2,4,10]]
- manifest={'frames':indices,'resolution':[832,448],'fps':16,'frame_numbering':'zero-based','student_variant':'agent optimized','images':[]}
+ manifest={'frames':indices,'resolution':[832,448],'fps':16,'frame_numbering':'zero-based','student_variant':'fused','images':[]}
  for label,folder in models:
   rows=json.loads((folder/'results.json').read_text())['results'];assert len(rows)==64
   for row in rows:
@@ -30,8 +30,11 @@ def main():
    print('DONE',label,row['name'],flush=True)
  assert len(manifest['images'])==1280
  (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
- (out/'README.txt').write_text('全部 32 个 prompt × 2 个 seed × 5 个模型 × 4 帧，共 1280 张独立 PNG。\n分辨率 832×448，RGB，无文字、无拼图、无缩放、无裁剪、无增强。\n目录：case_XX/seed_YYYY/模型/frame_NNN.png。每个 case 的完整 prompt 单独存放于 prompt.txt。\n抽帧为第 0、25、51、76 帧（从 0 开始）。Student 为 agent 优化后的输出。\n图片是原评测 MP4 解码得到的无损 PNG，不是视频编码前的浮点模型输出。\n')
- archive=ROOT/'artifacts/presentation/raw-evaluation-frames.zip'
+ (out/'README.txt').write_text(
+     'Decoded RGB frames at 832 x 448, sampled at indices 0, 25, 51 and 76.\n'
+     'Each of 32 prompts has two seeds, one teacher and four fused students.\n'
+     'See manifest.json for source video hashes and individual PNG hashes.\n')
+ archive=ROOT/'artifacts/evaluation/raw-evaluation-frames.zip'
  assert not archive.exists()
  with zipfile.ZipFile(archive,'w',zipfile.ZIP_STORED,allowZip64=True) as z:
   for f in sorted(out.rglob('*')):

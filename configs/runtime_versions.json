@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "scope": "Reference versions for the GPU runtime. Build attention separately from pinned sources.",
+  "python": "3.12",
+  "cuda": "12.6",
+  "source_lock": "configs/upstreams.lock.json",
+  "packages": {
+    "accelerate": "1.0.1",
+    "av": "19.0.2",
+    "datasets": "5.2.0",
+    "diffusers": "0.43.0",
+    "fastvideo": "0.2.1",
+    "fastvideo-kernel": "0.3.5",
+    "numpy": "2.5.5",
+    "opencv-python": "5.1.0.95",
+    "pyarrow": "26.0.1",
+    "safetensors": "0.9.0rc1",
+    "torch": "2.12.0+cu126",
+    "torchvision": "0.27.0+cu126",
+    "transformers": "5.15.1",
+    "triton": "3.7.0"
+  }
+}

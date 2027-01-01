@@ -1,7 +1,6 @@
 {
   "schema_version": 1,
   "resolved_on": "2026-11-30",
-  "validation": "Pins resolved from GitHub metadata; checkout/build/runtime evidence is maintained separately in docs/validation, and not all repositories have been acquired",
   "repositories": [
     {
       "name": "FastVideo",

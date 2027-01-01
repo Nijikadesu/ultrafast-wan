@@ -27,7 +27,6 @@ if [[ ! "$run_id" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]; then
 fi
 
 cluster_project="$(cd -- "$(dirname -- "$launcher_source")/../.." && pwd -P)"
-cluster_workspace="${WORKSPACE_ROOT:-$(dirname "$cluster_project")}"
 cluster_run="$cluster_project/runs/cluster/$run_id"
 if [[ "$execute" == 0 ]]; then
     printf 'Plan only; no environment activation, directories, GPU queries or training.\n'
@@ -45,7 +44,6 @@ fi
 
 # Source/Conda activation precedes nounset, since activation scripts may inspect
 # unset interactive-shell variables. No HOME or system configuration changes.
-source "$cluster_workspace/activate.sh" --keep-proxy
 cd "$cluster_project"
 source scripts/activate_project.sh
 if [[ "${CONDA_PREFIX:-}" != "$UF_ENV_PREFIX" ]]; then
@@ -87,19 +85,20 @@ export UF_EXPORT_DIR="$PROJECT_ROOT/artifacts/models/$run_id-student"
 export UF_TEXT_DATA="$PROJECT_ROOT/artifacts/data/text_smoke"
 "$UF_PYTHON" - "$cluster_run" "$launcher_source" "$checks_only" <<'MANIFEST'
 from datetime import datetime, timezone
-import hashlib, json, os, socket, subprocess, sys
+import hashlib, json, os, subprocess, sys
 from pathlib import Path
 run, launcher, checks = Path(sys.argv[1]), Path(sys.argv[2]), bool(int(sys.argv[3]))
 root = Path(os.environ['PROJECT_ROOT'])
-manifest = {'started_utc': datetime.now(timezone.utc).isoformat(), 'hostname': socket.gethostname(),
+def relative(path):
+    return str(Path(path).resolve().relative_to(root))
+
+manifest = {'started_utc': datetime.now(timezone.utc).isoformat(),
             'project_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
             'project_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root, text=True).strip()),
-            'launcher': str(launcher), 'launcher_sha256': hashlib.sha256(launcher.read_bytes()).hexdigest(),
-            'runtime_python': os.environ['UF_PYTHON'], 'checks_only': checks,
-            'scheduler_cuda_visible_devices': os.environ.get('CUDA_VISIBLE_DEVICES'),
-            'slurm_job_id': os.environ.get('SLURM_JOB_ID'),
-            'smoke_data': os.environ['UF_TEXT_DATA'], 'smoke_run': os.environ['UF_RUN_DIR'],
-            'student_export': os.environ['UF_EXPORT_DIR'], 'formal_training_started': False}
+            'launcher': relative(launcher), 'launcher_sha256': hashlib.sha256(launcher.read_bytes()).hexdigest(),
+            'python_version': sys.version.split()[0], 'checks_only': checks,
+            'smoke_data': relative(os.environ['UF_TEXT_DATA']), 'smoke_run': relative(os.environ['UF_RUN_DIR']),
+            'student_export': relative(os.environ['UF_EXPORT_DIR']), 'formal_training_started': False}
 (run / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
 MANIFEST
 current_stage='initialization'
@@ -113,9 +112,11 @@ from pathlib import Path
 import sys
 run, stage, code = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])
 checks = bool(int(sys.argv[4]))
+root = Path(os.environ['PROJECT_ROOT'])
 state = {'status': ('checks_completed' if checks else 'commands_completed') if code == 0 else 'failed',
          'last_stage': stage, 'exit_code': code, 'finished_utc': datetime.now(timezone.utc).isoformat(),
-         'smoke_run': os.environ['UF_RUN_DIR'], 'student_export': os.environ['UF_EXPORT_DIR'],
+         'smoke_run': str(Path(os.environ['UF_RUN_DIR']).relative_to(root)),
+         'student_export': str(Path(os.environ['UF_EXPORT_DIR']).relative_to(root)),
          'formal_training_started': False, 'video_quality_review': 'not_run' if checks else 'pending'}
 (run / 'status.json').write_text(json.dumps(state, indent=2) + '\n')
 STATUS

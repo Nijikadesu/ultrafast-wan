@@ -6,13 +6,12 @@ uf_init() {
     # Resolve the library itself so both sourced project activation and the
     # nested Day 1 wrappers use the same root.
     PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-    local workspace_activation="${UF_WORKSPACE_ACTIVATION:-${WORKSPACE_ROOT:-$(dirname "$PROJECT_ROOT")}/activate.sh}"
-    if [[ -f "$workspace_activation" ]]; then
-        # Internal wrappers preserve an intentionally disabled proxy.
-        source "$workspace_activation" --keep-proxy >&2
+    # Only source an external setup script when explicitly selected.
+    if [[ -n "${UF_WORKSPACE_ACTIVATION:-}" ]]; then
+        source "$UF_WORKSPACE_ACTIVATION" || return
     fi
     if [[ -f "$PROJECT_ROOT/configs/local.env" ]]; then
-        source "$PROJECT_ROOT/configs/local.env"
+        source "$PROJECT_ROOT/configs/local.env" || return
     fi
     if [[ -f "$PROJECT_ROOT/configs/local-git/git/config" ]]; then
         # Old Git ignores GIT_CONFIG_GLOBAL/COUNT. Only the git child gets an
@@ -29,8 +28,7 @@ uf_init() {
         UF_ENV_PREFIX="${UF_ENV_PREFIX:-$TOOLS_ROOT/conda-envs/$UF_ENV_NAME}"
         UF_BUILD_PREFIX="${UF_BUILD_PREFIX:-$TOOLS_ROOT/conda-envs/ultrafast-wan-build}"
     else
-        # A portable placeholder for dry-runs; installation requires an explicit
-        # managed workspace or an explicitly approved project-local prefix.
+        # Without a tools directory, these paths are only placeholders for dry runs.
         UF_ENV_PREFIX="${UF_ENV_PREFIX:-$PROJECT_ROOT/.runtime/envs/$UF_ENV_NAME}"
         UF_BUILD_PREFIX="${UF_BUILD_PREFIX:-$PROJECT_ROOT/.runtime/build}"
     fi
@@ -66,9 +64,7 @@ uf_init() {
         export TVM_FFI_CACHE_DIR="${TVM_FFI_CACHE_DIR:-$WORKSPACE_ENV/cache/tvm-ffi}"
     fi
     export PYTHONDONTWRITEBYTECODE=1
-    # AFS can report the workspace owner's UID even when SSH enters as root.
-    # Trust only this user-authorized project and its named source slots in
-    # this process environment. Never write safe.directory=* or global config.
+    # Scope shared-filesystem Git settings to these checkouts and this process.
     uf_trust_git_path "$PROJECT_ROOT"
     local repo
     while IFS= read -r repo; do

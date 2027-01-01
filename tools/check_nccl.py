@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import re
 import signal
-import socket
 import subprocess
 import sys
 import tempfile
@@ -245,7 +244,7 @@ def worker(args):
     record = {"schema_version": 1, "rank": rank, "local_rank": local_rank, "world_size": 4,
               "backend": "nccl", "status": "running", "passed": False, "all_reduce_passed": False,
               "all_gather_passed": False, "broadcast_passed": False, "barrier_passed": False,
-              "all_reduce_results": [], "started_utc": timestamp(), "hostname": socket.gethostname()}
+              "all_reduce_results": [], "started_utc": timestamp()}
     save_json(record_path, record)
     dist, initialized = None, False
     try:
@@ -350,7 +349,7 @@ def main(argv=None):
             print(json.dumps(report, indent=2, sort_keys=True))
             return 0
         run_dir.mkdir(parents=True, exist_ok=False)
-        report.update({"status": "running", "started_utc": timestamp(), "hostname": socket.gethostname()})
+        report.update({"status": "running", "started_utc": timestamp()})
         save_json(run_dir / "report.json", report)
         (run_dir / "controller.log").write_text("Inventory gate precedes any Torch import/torchrun.\n")
         if paths.python is None or not paths.python.is_file():
@@ -361,7 +360,7 @@ def main(argv=None):
         save_json(run_dir / "inventory.json", devices)
         report["topology"] = capture_topology(run_dir, devices)
         report["config_sha256"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-                                    for name in ("configs/upstreams.lock.json", "configs/environment.observed.json")
+                                    for name in ("configs/upstreams.lock.json", "configs/runtime_versions.json")
                                     if (ROOT / name).is_file()}
         child = runtime_environment(paths)
         child.update({"CUDA_VISIBLE_DEVICES": ",".join(item["uuid"] for item in devices),

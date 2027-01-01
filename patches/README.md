@@ -27,6 +27,4 @@ is a plan; explicit execution verifies the base, patch checksum and worktree,
 then checks/applies the patch. Repeated execution recognizes the exact already
 applied state. Never reset or overwrite unrelated dependency changes to apply it.
 
-Actual GPU evidence and the tested numerical scope are maintained in
-`docs/validation/gpu-environment-2026-11-30.md` after validation; raw failed
-attempts and the numerical script stay in ignored run output.
+Use [the attention numerical check](../tools/check_attention_numerics.py) to compare the patched path against reference outputs. See [environment setup](../docs/ENVIRONMENT.md) for the required runtime.

@@ -83,11 +83,16 @@ class EnvironmentTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_refuses_base_and_outside_prefix_and_relative_paths(self):
-        for override in ({"UF_ENV_NAME": "base"}, {"UF_ENV_PREFIX": "/opt/conda"},
+        for override in ({"UF_ENV_NAME": "base"}, {"UF_ENV_PREFIX": str(self.root / "conda-base")},
                          {"UF_ENV_PREFIX": str(self.root / "other")}, {"TOOLS_ROOT": "relative"},
                          {"UF_FASTVIDEO_DIR": str(self.root / "another-checkout")}):
             with self.subTest(override=override), self.assertRaises(env.EnvironmentError):
                 env.configured_paths(self.project, {**self.workspace_env, **override})
+
+    def test_refuses_prefix_in_configured_conda_installation(self):
+        for key in ("UF_CONDA_EXE", "CONDA_EXE"):
+            with self.subTest(key=key), self.assertRaisesRegex(env.EnvironmentError, "Conda installation"):
+                env.configured_paths(self.project, {**self.workspace_env, key: str(self.root / "bin/conda")})
 
     def test_refuses_environment_symlink(self):
         tools = self.root / "tools"
@@ -440,10 +445,7 @@ class EnvironmentTests(unittest.TestCase):
         """Tiny local Git repositories; no downloads or package dependencies."""
         paths = env.configured_paths(self.project, self.workspace_env)
         checkout = self.project / "third_party" / "flash-attention"
-        # Older security-backported Git ignores modern config environment
-        # overrides and may reject AFS directories whose reported UID differs
-        # from the process UID. Use an isolated XDG config for these exact
-        # fixture paths, leaving HOME and the shared project config untouched.
+        # Isolate Git settings for these exact test paths on shared filesystems.
         xdg = self.root / ".git-test-xdg"
         (xdg / "git").mkdir(parents=True)
         project_git_config = Path(__file__).resolve().parents[1] / "configs" / "local-git" / "git" / "config"
@@ -545,7 +547,7 @@ class EnvironmentTests(unittest.TestCase):
 
     def test_runtime_caches_preserve_hf_pip_home_and_existing_settings(self):
         paths = env.configured_paths(self.project, self.workspace_env)
-        current = {"HOME": "/unchanged-home", "HF_HOME": "/existing-hf", "PIP_CACHE_DIR": "/root/.cache/pip",
+        current = {"HOME": "/unchanged-home", "HF_HOME": "/existing-hf", "PIP_CACHE_DIR": str(self.root / "pip-cache"),
                    "CONDA_ENVS_PATH": "/existing-envs", "TRITON_CACHE_DIR": "/existing-triton"}
         with patch.dict("os.environ", current, clear=True):
             child = env.runtime_environment(paths)
@@ -602,11 +604,8 @@ class EnvironmentTests(unittest.TestCase):
         script = self.project / "scripts/lib/common.sh"
         script.parent.mkdir(parents=True)
         source = (Path(__file__).resolve().parents[1] / "scripts/lib/common.sh").read_text()
-        # Isolate the external workspace hook, including when these tests run
-        # on the actual server; exercise the copied uf_init implementation.
-        source = source.replace(
-            'local workspace_activation="${UF_WORKSPACE_ACTIVATION:-${WORKSPACE_ROOT:-$(dirname "$PROJECT_ROOT")}/activate.sh}"',
-            'local workspace_activation="' + str(self.root / "missing-activation.sh") + '"')
+        # A parent activation script must never be sourced implicitly.
+        (self.root / "activate.sh").write_text("exit 89\n")
         script.write_text(source)
         (self.project / "configs").mkdir()
         (self.project / "configs/upstreams.lock.json").write_text(json.dumps({"repositories": [{"name": "FastVideo"}]}))

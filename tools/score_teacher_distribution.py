@@ -12,7 +12,7 @@ def frechet(x,y):
     mx,my=x.mean(0),y.mean(0)
     a=(x-mx)/np.sqrt(len(x)-1);b=(y-my)/np.sqrt(len(y)-1)
     # Exact low-rank Gaussian covariance formula, stable with N < feature dimension.
-    cross=np.linalg.svd(a@b.T,compute_uv=False).sum()
+    cross=np.linalg.svd(a @ b.T,compute_uv=False).sum()
     value=float(np.sum((mx-my)**2)+np.sum(a*a)+np.sum(b*b)-2*cross)
     assert value>=-1e-6 and np.isfinite(value)
     return max(0.,value)

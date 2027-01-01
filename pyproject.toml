@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ultrafast-wan"
 version = "0.1.0.dev0"
-description = "Reproducible four-step Wan distillation and agent-assisted training/inference optimization"
+description = "Wan2.1-T2V-1.3B distillation, training optimization and matched inference benchmarks"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {file = "LICENSE"}
-authors = [{name = "Nijikadesu", email = "mingkun502@gmail.com"}]
+authors = [{name = "Nijikadesu"}]
 dependencies = []
 
 [tool.setuptools.packages.find]

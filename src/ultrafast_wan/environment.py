@@ -71,8 +71,13 @@ def configured_paths(project: Path, env: dict[str, str] | None = None) -> Paths:
         prefix = Path(env.get("UF_ENV_PREFIX", str(expected))).expanduser().resolve()
         if prefix != expected:
             raise EnvironmentError("UF_ENV_PREFIX must be TOOLS_ROOT/conda-envs/UF_ENV_NAME")
-        if _inside(prefix, Path("/opt/conda")) or _inside(prefix, Path.home()):
-            raise EnvironmentError("The project environment must not live in HOME or /opt/conda")
+        if _inside(prefix, Path.home()):
+            raise EnvironmentError("Choose a workspace outside HOME")
+        manager = env.get("UF_CONDA_EXE") or env.get("CONDA_EXE") or shutil.which("conda", path=env.get("PATH", ""))
+        if manager:
+            executable = Path(manager).expanduser().resolve()
+            if executable.parent.name in {"bin", "condabin"} and _inside(prefix, executable.parent.parent):
+                raise EnvironmentError("Keep the project environment outside the Conda installation")
         # Reject symlinks rather than allowing an approved-looking path to escape.
         lexical = Path(env.get("UF_ENV_PREFIX", str(expected))).expanduser().absolute()
         for ancestor in (lexical, *lexical.parents):
@@ -205,7 +210,7 @@ def verify_fa3_checkout(paths: Paths) -> dict[str, str]:
         raise EnvironmentError("The locked flash-attention source has no exact CUTLASS gitlink")
     cutlass_commit = matched.group(1)
     cutlass = checkout / "csrc" / "cutlass"
-    # Scope AFS UID trust to this exact required dependency and this subprocess.
+    # Scope shared-filesystem Git trust to this exact required dependency and this subprocess.
     # Do not add global safe.directory entries or trust unrelated submodules.
     cutlass_git = ["git", "-c", "safe.directory=" + str(cutlass), "-C", str(cutlass)]
     if Path(_read_command(cutlass_git + ["rev-parse", "--show-toplevel"])).resolve() != cutlass:

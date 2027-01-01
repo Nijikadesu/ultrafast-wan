@@ -1,16 +1,9 @@
-## Problem and resulting behavior
+## Change
 
-Explain the concrete change, affected task and protocol.
+Describe the behavior, affected configurations and compatibility.
 
-## Validation
+## Verification
 
-- Commands actually run and outcomes:
-- GPU/environment checks still pending:
-- Performance baseline, raw evidence and correctness gate (if applicable):
-
-## Reproducibility and scope
-
-- Task ID / source commit / config:
-- Frozen judge or prompt changes (new protocol version if required):
-- Status and handoff updated:
-- No secrets, datasets, weights or fabricated metrics committed:
+- [ ] Run `python3 tools/verify.py --plans` and describe any skipped checks.
+- [ ] For performance changes, include the protocol, baseline, numerical checks and measured trade-offs.
+- [ ] Check the diff for credentials, private paths, machine identifiers and generated artifacts.

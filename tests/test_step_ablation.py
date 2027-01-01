@@ -1,10 +1,11 @@
-"""CPU-only contracts for independent two-rank step ablations."""
+"""CPU-only contracts for independent step ablations."""
 import contextlib
 import copy
 import io
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -62,6 +63,24 @@ class StepAblationTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 a.main(['--run-root', str(run)])
             self.assertFalse(run.exists())
+
+    def test_export_plan_uses_the_training_output_root(self):
+        tool = ROOT / "tools/export_ablation_student.py"
+        for steps, run_root in [(1, "runs/step-ablation-v1"), (2, "runs/step-ablation-4gpu-v2"),
+                                (10, "runs/step-ablation-4gpu-v2"), (2, "runs/custom")]:
+            command = [sys.executable, "-S", str(tool), "--steps", str(steps)]
+            if run_root == "runs/custom":
+                command.extend(["--run-root", run_root])
+            with self.subTest(steps=steps, root=run_root):
+                output = subprocess.check_output(command, text=True, cwd=ROOT / "tools")
+                self.assertIn(f"{run_root}/steps-{steps}/checkpoint-4000", output)
+
+    def test_export_rejects_output_root_outside_checkout(self):
+        command = [sys.executable, "-S", str(ROOT / "tools/export_ablation_student.py"),
+                   "--steps", "2", "--run-root", str(ROOT.parent)]
+        result = subprocess.run(command, text=True, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("inside the project", result.stderr)
 
     def fixture(self, root):
         path = root / 'checkpoint-4000'

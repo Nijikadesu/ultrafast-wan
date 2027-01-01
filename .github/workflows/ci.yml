@@ -1,4 +1,4 @@
-name: Scaffold checks
+name: Repository checks
 on:
   push:
   pull_request:

@@ -1,45 +1,50 @@
-# UltraFastWan 中文入口
+# UltraFastWan
 
-项目目标：从原始 Wan2.1 T2V 1.3B 权重出发，自行复现四步 DMD2 蒸馏；用 RBA 分别优化训练和推理，形成可复现的技术报告、blog 与代码仓库。
+[English](README.md) · [复现指南](docs/USAGE.md) · [评测结果](docs/HELDOUT_EVALUATION_V2.md) · [ResearchBoost-Agent 使用披露](rba/README.md)
 
-**转换资产与真实单卡模型检查已通过。** native-conversion-v1 已就绪；八条文本已完成GPU编码，并通过Parquet内容与实际训练reader检查；一条正常50步teacher视频已通过全帧解码、规格和首中末帧检查。四卡训练、自有student导出/生成、RBA及正式benchmark仍待完成。UltraFast是项目名；证据见[当前状态](docs/STATUS.md)、[文本验收](docs/validation/text-preprocess-2026-12-01.md)与[teacher视频验收](docs/validation/teacher-video-2026-12-01.md)。
+UltraFastWan 基于 FastVideo 的双向 DMD2 配方，从 **Wan2.1-T2V-1.3B** 分别训练 1、2、4、10 步文本生成视频模型。仓库提供训练与导出脚本、可选的训练和推理优化，以及对照评测工具。
 
-首次操作先读[使用手册](docs/USAGE.md)：进入环境、预览命令、资产准备、四卡 smoke、导出与推理。
+## 推理结果
 
-## 阅读顺序
+每一行使用同一份第 4,000 轮的非 EMA 学生模型权重，分别运行原始路径和融合路径。在一张 H100 80 GB 上，32 条留出提示词各使用两个随机种子，每条路径生成 64 段视频。单次请求生成一段 77 帧、832 × 448、16 fps 的视频。
 
-1. [当前状态](docs/STATUS.md)与[任务看板](docs/TASKS.md)：确认谁负责什么、目前允许执行什么。
-2. [最终一周 roadmap](docs/ROADMAP.md)与[实验清单](docs/EXPERIMENTS.md)：确定每日交付和对照组。
-3. [架构](docs/ARCHITECTURE.md)、[工作流](docs/WORKFLOW.md)、[验收标准](docs/ACCEPTANCE.md)：确定模块边界和证据要求。
-4. [Day 1 操作手册](docs/DAY1.md)与[环境准备](docs/ENVIRONMENT.md)：核对未来执行所需的资产、环境、GPU 和命令。
-5. [报告技术路线](docs/REPORT.md)与[blog 结构](docs/BLOG.md)：实验结果如何进入交付物。
+| 步数 | 原始中位数（秒） | 融合中位数（秒） | 加速比 | 融合 P95（秒） | 配对 SSIM |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 3.540 | 2.893 | 1.224× | 3.021 | 0.9589 |
+| 2 | 4.148 | 3.402 | 1.219× | 3.506 | 0.9653 |
+| 4 | 5.338 | 4.475 | 1.193× | 4.586 | 0.9648 |
+| 10 | 9.069 | 7.827 | 1.159× | 8.006 | 0.9671 |
 
-主协议统一为 77 帧、832×448、16 FPS，四步时间表 `[1000,750,500,250]`。Pipeline 优化放在推理章节，先 profiling，最多半天，不作为独立主线。
+每个进程先预热一次，再计入文本编码、去噪、VAE 解码和 MP4 写出时间。加速比取两条路径的耗时中位数之比。SSIM 衡量同一提示词和种子下两条路径输出的相似度。四步模型的 PyTorch 峰值显存从 31.15 降至 28.35 GiB，首次请求由 7.70 增至 10.01 秒。[完整评测](docs/HELDOUT_EVALUATION_V2.md)分别列出启动时间、画质、与教师模型的分布距离及融合保真度。
 
-## 当前可以运行
+## 训练优化
 
-在服务器进入项目后，先用 Bash 执行 `source scripts/activate_project.sh`。它会加载既有工作区并保留代理开关，同时只在当前 shell 中配置信任该项目与固定依赖路径，解决共享文件系统 UID 不一致导致的 Git 检查；不会改全局 Git 配置。
+训练时将 CPU 上的 EMA 更新与 GPU 计算重叠，并在激活检查点中保留部分 FlashAttention-3 输出。单张 H100 上，每轮稳态耗时从 **9.792 秒降至 7.211 秒**，加速 1.358 倍。计时窗口排除验证和保存检查点的时间。显存代价和数值检查见[训练性能分析](docs/TRAINING_ACCELERATION.md)。
 
-环境由系统 `/opt/conda` 提供 manager，项目 runtime 放在 `$TOOLS_ROOT/conda-envs/ultrafast-wan`，CUDA 12.6.85/GCC 12 工具链放在独立 `ultrafast-wan-build` 环境。Runtime 创建后用 `source scripts/activate_runtime.sh` 激活；它不创建环境，也不代表 CUDA/包已验证。
+## 快速开始
+
+离线检查需要 Python 3.8 及以上版本、Bash 和 Git。检查使用 Python 标准库，运行单元测试并预览执行计划，无需安装 GPU 环境或下载权重。
 
 ```bash
+git clone https://github.com/Nijikadesu/ultrafast-wan.git
+cd ultrafast-wan
 python3 tools/verify.py --plans
-# 无 GPU 的已安装环境检查：
-bash scripts/day1/preflight.sh --cpu --execute
-# 单独查看模型准备计划：
-bash scripts/day1/prepare_model.sh --configs-only
 ```
 
-`verify.py --plans` 先做静态检查与测试，再展示六个 Day 1 入口的执行计划，不依赖 make、不安装环境、不下载资产、不运行 GPU 作业。每个入口仅在显式传入 `--execute` 时才执行对应操作；不能把 dry-run 记成运行通过。
+运行 `python3 tools/run_heldout_comparison.py` 可单独预览评测顺序。仓库包含代码、版本锁和汇总指标。模型权重、提示词原文、生成视频和原始日志由复现者在本地准备或生成。
 
-glibc 2.31 节点另需源码构建 native `fastvideo-kernel` wheel：先预览 `bash scripts/day1/build_kernel.sh`，实际构建须加 `--execute`；安装时用 `install_env.sh --kernel-wheel` 指定构建产物。不能靠改 wheel 标签解决 ABI 问题，metadata 校验也不等于 ABI/GPU 验证。FA3 安装计划同时源码编译 pinned FA2 `flash-attn==2.8.1`；FastVideo no-pad/等长 packed 路径仍使用 FA2，不能把整个模型宣称为全 FA3。用 `scripts/with_cuda_toolchain.sh` 将编译器设置限于子命令，不设置 `LD_LIBRARY_PATH`；编译 flags 和门禁见[环境准备](docs/ENVIRONMENT.md)。
+| 目标 | 文档 |
+| --- | --- |
+| 安装 Python 3.12、CUDA、FastVideo 和 FA3 | [运行环境](docs/ENVIRONMENT.md) · [依赖版本](configs/upstreams.lock.json) |
+| 准备 Wan 权重和 5,000 / 8 / 32 条提示词 | [复现指南](docs/USAGE.md) · [数据划分](docs/DATA.md) |
+| 检查多卡环境并训练学生模型 | [短程验证](docs/DAY1.md) · [四步训练](docs/TRAINING.md) · [步数对照](docs/STEP_ABLATION.md) |
+| 复现原始路径与融合路径的对照实验 | [评测协议](docs/EXPERIMENTS.md) · [评测结果](docs/HELDOUT_EVALUATION_V2.md) |
+| 阅读实现 | [系统结构](docs/ARCHITECTURE.md) · [文档索引](docs/INDEX.md) |
 
-复验单卡环境使用 `preflight.sh --expected-gpus 1`，不改默认四卡协议，不启动四卡 smoke。权重获取、四卡训练、RBA 与正式实验另按当前任务和授权推进。
+## ResearchBoost-Agent 使用披露
 
-服务器部署使用现有工作区激活方式；内部 wrapper 使用 `--keep-proxy`，保留用户当前代理开关。环境、权重和日志均不提交 Git，不修改真实 HOME、base Conda 或工作区凭证。工作区变量与本机路径通过忽略的 `configs/local.env` 配置。
+训练和推理优化采用 [ResearchBoost-Agent（RBA）](rba/README.md) 的工作方法开展性能分析、候选方案筛选和数值检查。表中结果由本项目的 Wan 评测程序测得，未运行上游自主调度器或官方 RBA 裁判。
 
-后续 agent 先读 [AGENTS.md](AGENTS.md)，再认领任务、确定文件所有权、记录命令和证据，完成后写[交接记录](docs/templates/handoff.md)。详细目录与开源规范见 [English README](README.md)和[贡献指南](CONTRIBUTING.md)。
+## 引用与许可
 
-## Formal preparation / 正式训练准备
-
-The 5,000/8/32 prompt subset is pinned to a public Self Forcing release with separate data licensing. Data preparation, single-H100 text embeddings, a formal DMD2 launcher and a four-rank NCCL check are documented in [DATA](docs/DATA.md), [TRAINING](docs/TRAINING.md), and [NCCL](docs/NCCL.md). Preparation does not establish four-GPU training or acceleration results; current execution status and pending gates are in [STATUS](docs/STATUS.md). Formal training is not started in this milestone.
+引用时请注明所用提交版本，元数据见 [CITATION.cff](CITATION.cff)。项目原创代码采用 [MIT 许可](LICENSE)。[上游实现、模型权重和提示词](THIRD_PARTY_NOTICES.md)各自适用原有许可，具体来源见[引用清单](docs/SOURCES.md)。

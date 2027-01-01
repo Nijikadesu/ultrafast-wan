@@ -77,7 +77,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["all", "train", "dev", "final-test"], default="all")
     parser.add_argument("--manifest", type=Path, default=ROOT / "data/protocol/formal-v1/manifest.json")
-    parser.add_argument("--run-dir", type=Path, default=ROOT / "runs/formal-embeddings-20261201")
+    parser.add_argument("--run-dir", type=Path, default=ROOT / "runs/formal-embeddings")
     parser.add_argument("--samples-per-file", type=int, default=64)
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args(argv)

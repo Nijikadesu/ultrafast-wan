@@ -31,6 +31,5 @@
       "path": "runs/day1-smoke/acceptance.json",
       "sha256": "PENDING_MEASURED_SMOKE_REPORT_SHA256"
     }
-  },
-  "preparation_note": "Formal prompt splits and all 5040 embeddings validated. No formal training is authorized or started. Four-GPU preflight/NCCL/smoke and measured budget remain pending."
+  }
 }

@@ -1,16 +1,15 @@
-# Third-party software and models
+# Third-party software, models and data
 
-The MIT license in this repository covers original project code and documentation. It does not relicense upstream code, pretrained weights, datasets, or generated third-party assets.
+The repository's [MIT license](LICENSE) applies to original project code and documentation. Files carrying a separate SPDX license identifier retain that license. Upstream code, models and data retain their own terms. Refer to the [source lock](configs/upstreams.lock.json) and [attribution notes](docs/SOURCES.md) for revisions.
 
-Source repositories are referenced by immutable commits in `configs/upstreams.lock.json`. They are not vendored in the initial scaffold; optional checkouts live in ignored `third_party/`. Read and retain each upstream's license before redistribution. Pin changes require an explicit compatibility check and a new experiment baseline.
+| Component | Use |
+| --- | --- |
+| [Wan2.1](https://github.com/Wan-Video/Wan2.1) and [Diffusers](https://github.com/huggingface/diffusers) | Model architecture, pretrained weights, reference configuration and format conversion |
+| [DMD2](https://github.com/tianweiy/DMD2) and [FastVideo](https://github.com/hao-ai-lab/FastVideo) | Distillation method, Wan training recipe, export and inference |
+| [FlashAttention](https://github.com/Dao-AILab/flash-attention) | Attention kernels |
+| [Faster-SelfForcing](https://github.com/AI4AI-for-Anything/Faster-SelfForcing) | Selective activation checkpointing design reference |
+| [ResearchBoost-Agent](https://github.com/DAGroup-PKU/ResearchBoost-Agent) | Profiling tools and validation workflow, described in the [usage disclosure](rba/README.md) |
+| [Self Forcing](https://huggingface.co/gdhe17/Self-Forcing/tree/f48227f5ec5bf61819d498ca2ae85d6480a892be) and [VidProM](https://huggingface.co/datasets/WenhaoWang/VidProM) | Prompt sources, with CC BY-NC-SA 4.0 and CC BY-NC 4.0 terms respectively |
+| [CLIP](https://github.com/openai/CLIP), [IQA-PyTorch](https://github.com/chaofengc/IQA-PyTorch), [VBench](https://github.com/Vchitect/VBench) and [pytorch-fid](https://github.com/mseitzer/pytorch-fid) | Evaluation models, implementations and metric references |
 
-| Component | Upstream | Project use |
-|---|---|---|
-| Wan2.1 and pretrained model | https://github.com/Wan-Video/Wan2.1 | Model and original generation reference |
-| FastVideo | https://github.com/hao-ai-lab/FastVideo | Training, preprocessing, DCP export and inference |
-| ResearchBoost-Agent | https://github.com/DAGroup-PKU/ResearchBoost-Agent | Independent optimization and verification tasks |
-| FlashAttention | https://github.com/Dao-AILab/flash-attention | Fused attention runtime |
-| SageAttention | https://github.com/thu-ml/SageAttention | Optional inference comparison |
-| VBench | https://github.com/Vchitect/VBench | Quality subset evaluation |
-
-Model and dataset revisions, provenance and licenses must be recorded before an experiment. The model lock intentionally remains unresolved until the operator has acquired and verified the local snapshot. Do not infer model ownership or redistribute credentials. Cite Wan, DMD2 and the actual upstream implementations in the technical report.
+External dependencies are fetched separately. Preserve the upstream notices and review the applicable model and dataset terms before redistributing any artifacts.

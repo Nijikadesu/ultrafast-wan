@@ -7,16 +7,15 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
 fi
 _uf_activation_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 source "$_uf_activation_dir/activate_project.sh" || return
-UF_CONDA_EXE="${UF_CONDA_EXE:-/opt/conda/bin/conda}"
+UF_CONDA_EXE="${UF_CONDA_EXE:-${CONDA_EXE:-$(type -P conda || true)}}"
 if [[ ! -x "$UF_CONDA_EXE" || ! -x "$UF_PYTHON" ]]; then
-    printf 'The existing Conda manager and prepared project environment are required.\n' >&2
+    printf 'Set UF_CONDA_EXE or put Conda on PATH, and prepare the project environment.\n' >&2
     return 2
 fi
 _uf_conda_base="$("$UF_CONDA_EXE" info --base)" || return
 source "$_uf_conda_base/etc/profile.d/conda.sh" || return
 conda activate "$UF_ENV_PREFIX" || return
-# Keep fixed workspace launchers ahead of project commands, as required by the
-# workspace rules; the Conda environment's Python remains on PATH.
+# Restore project settings after Conda activation.
 source "$_uf_activation_dir/activate_project.sh" || return
 if [[ "${CONDA_PREFIX:-}" != "$UF_ENV_PREFIX" ]]; then
     printf 'Activated Conda prefix does not match the managed project environment.\n' >&2
